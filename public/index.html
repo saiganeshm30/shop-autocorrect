@@ -37,19 +37,23 @@ const { createElement: h, useState } = React;
 function App() {
   const [text, setText] = useState('');
   const [result, setResult] = useState(null);
+  const [products, setProducts] = useState([]);
   const [message, setMessage] = useState('Try "amazom" or "hedphones".');
 
   async function search(q) {
     if (!q.trim()) return;
     setText(q);
     setResult(null);
+    setProducts([]);
     setMessage('Searching…');
     try {
       const res = await fetch('/suggest?q=' + encodeURIComponent(q));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
+      const found = await (await fetch('/products?q=' + encodeURIComponent(q))).json();
       setResult(data);
-      setMessage(data.suggestions.length ? '' : 'No close match. Check the spelling and search again.');
+      setProducts(found);
+      setMessage(found.length || data.suggestions.length ? '' : 'No close match. Check the spelling and search again.');
     } catch (err) {
       setMessage('Search failed: ' + err.message);
     }
@@ -63,6 +67,10 @@ function App() {
     h('p', { role: 'status' }, message),
     result && result.didYouMean && h('p', null, 'Did you mean ',
       h('button', { className: 'fix', onClick: () => search(result.didYouMean) }, result.didYouMean), '?'),
+    products.length > 0 && h('section', null, h('h2', null, 'Products'),
+      h('ul', null, products.map((p) => h('li', { key: p.name }, h('span', null, p.name),
+        h('span', null, '₹' + p.price.toLocaleString('en-IN')))))),
+    result && result.suggestions.length > 0 && h('h2', null, 'Closest words'),
     result && h('ul', null, result.suggestions.map((s) =>
       h('li', { key: s.word }, h('span', null, s.word),
         h('span', null, s.editDistance === 0 ? 'exact match' : s.editDistance + (s.editDistance === 1 ? ' edit' : ' edits'))))));

@@ -1,0 +1,82 @@
+[
+ {
+  "name": "Apple iphone",
+  "price": 54999
+ },
+ {
+  "name": "Samsung phone",
+  "price": 14999
+ },
+ {
+  "name": "Samsung television",
+  "price": 32999
+ },
+ {
+  "name": "Wireless headphones",
+  "price": 1999
+ },
+ {
+  "name": "Wired earphones",
+  "price": 499
+ },
+ {
+  "name": "Fast charger",
+  "price": 899
+ },
+ {
+  "name": "Student laptop",
+  "price": 42999
+ },
+ {
+  "name": "Mechanical keyboard",
+  "price": 2499
+ },
+ {
+  "name": "Wireless mouse",
+  "price": 599
+ },
+ {
+  "name": "HD monitor",
+  "price": 8999
+ },
+ {
+  "name": "Digital camera",
+  "price": 27999
+ },
+ {
+  "name": "Bluetooth speaker",
+  "price": 1499
+ },
+ {
+  "name": "Smart watch",
+  "price": 2999
+ },
+ {
+  "name": "Running shoes",
+  "price": 2199
+ },
+ {
+  "name": "Cotton shirt",
+  "price": 799
+ },
+ {
+  "name": "Travel backpack",
+  "price": 1299
+ },
+ {
+  "name": "Steel bottle",
+  "price": 399
+ },
+ {
+  "name": "Double door refrigerator",
+  "price": 24999
+ },
+ {
+  "name": "Phone charger",
+  "price": 349
+ },
+ {
+  "name": "Gaming headphones",
+  "price": 2799
+ }
+]

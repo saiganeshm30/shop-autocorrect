@@ -60,3 +60,19 @@ app.get('/compare', (req, res) => {
   };
   res.json({ size: dictionary.length, naive: run(suggestNaive), optimized: run(suggestOptimized) });
 });
+
+const catalogue = JSON.parse(
+  readFileSync(new URL('../data/products.json', import.meta.url), 'utf8'));
+
+// sample products whose name contains every word of the query
+app.get('/products', (req, res) => {
+  const { q } = req.query;
+  if (typeof q !== 'string' || !q.trim() || q.length > 50) {
+    return res.status(400).json({ error: 'q is required (1 to 50 characters)' });
+  }
+  const terms = q.trim().toLowerCase().split(/\s+/);
+  res.json(catalogue.filter(({ name }) => {
+    const words = name.toLowerCase().split(' ');
+    return terms.every((t) => words.includes(t));
+  }));
+});
