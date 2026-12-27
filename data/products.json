@@ -78,5 +78,85 @@
  {
   "name": "Gaming headphones",
   "price": 2799
+ },
+ {
+  "name": "Gaming laptop",
+  "price": 74999
+ },
+ {
+  "name": "Business laptop",
+  "price": 55999
+ },
+ {
+  "name": "Android phone",
+  "price": 11999
+ },
+ {
+  "name": "Apple iphone Pro",
+  "price": 119999
+ },
+ {
+  "name": "Samsung smart watch",
+  "price": 12999
+ },
+ {
+  "name": "Fitness watch",
+  "price": 1999
+ },
+ {
+  "name": "Sports shoes",
+  "price": 1799
+ },
+ {
+  "name": "Casual shoes",
+  "price": 1499
+ },
+ {
+  "name": "Formal shirt",
+  "price": 1199
+ },
+ {
+  "name": "Printed shirt",
+  "price": 699
+ },
+ {
+  "name": "Gaming mouse",
+  "price": 1299
+ },
+ {
+  "name": "Wired keyboard",
+  "price": 449
+ },
+ {
+  "name": "Gaming monitor",
+  "price": 15999
+ },
+ {
+  "name": "Portable speaker",
+  "price": 999
+ },
+ {
+  "name": "Action camera",
+  "price": 8999
+ },
+ {
+  "name": "School backpack",
+  "price": 899
+ },
+ {
+  "name": "Water bottle",
+  "price": 249
+ },
+ {
+  "name": "Smart television",
+  "price": 18999
+ },
+ {
+  "name": "Braided charger",
+  "price": 599
+ },
+ {
+  "name": "Single door refrigerator",
+  "price": 15499
  }
 ]

@@ -59,7 +59,8 @@ function App() {
       const found = await (await fetch('/products?q=' + encodeURIComponent(q))).json();
       setResult(data);
       setProducts(found);
-      setMessage(found.length || data.suggestions.length ? '' : 'No close match. Check the spelling and search again.');
+      setMessage(found.length || data.didYouMean ? '' :
+        data.suggestions.length ? 'Spelled correctly. No sample products for this word.' : 'No close match. Check the spelling and search again.');
     } catch (err) {
       setMessage('Search failed: ' + err.message);
     }
@@ -76,8 +77,8 @@ function App() {
     products.length > 0 && h('section', null, h('h2', null, 'Products'),
       h('ul', { className: 'cards' }, products.map((p) => h('li', { key: p.name }, h('span', null, p.name),
         h('span', null, '₹' + p.price.toLocaleString('en-IN')))))),
-    result && result.suggestions.length > 0 && h('h2', null, 'Closest words'),
-    result && h('ul', null, result.suggestions.map((s) =>
+    result && result.didYouMean && h('h2', null, 'Closest words'),
+    result && result.didYouMean && h('ul', null, result.suggestions.map((s) =>
       h('li', { key: s.word }, h('span', null, s.word),
         h('span', null, s.editDistance === 0 ? 'exact match' : s.editDistance + (s.editDistance === 1 ? ' edit' : ' edits'))))));
 }
