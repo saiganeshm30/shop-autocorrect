@@ -1,6 +1,12 @@
 {
   "name": "shop-autocorrect",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
-  "scripts": { "test": "node --test" }
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
 }

@@ -1,0 +1,22 @@
+[
+  { "word": "phone", "freq": 980 },
+  { "word": "iphone", "freq": 940 },
+  { "word": "amazon", "freq": 950 },
+  { "word": "laptop", "freq": 920 },
+  { "word": "charger", "freq": 870 },
+  { "word": "headphones", "freq": 860 },
+  { "word": "earphones", "freq": 790 },
+  { "word": "samsung", "freq": 900 },
+  { "word": "watch", "freq": 850 },
+  { "word": "shoes", "freq": 890 },
+  { "word": "shirt", "freq": 830 },
+  { "word": "keyboard", "freq": 700 },
+  { "word": "mouse", "freq": 720 },
+  { "word": "monitor", "freq": 650 },
+  { "word": "camera", "freq": 680 },
+  { "word": "speaker", "freq": 640 },
+  { "word": "backpack", "freq": 600 },
+  { "word": "bottle", "freq": 560 },
+  { "word": "television", "freq": 620 },
+  { "word": "refrigerator", "freq": 540 }
+]
