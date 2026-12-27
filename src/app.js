@@ -2,7 +2,7 @@ import express from 'express';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
-import { suggestOptimized } from './suggest.js';
+import { suggestNaive, suggestOptimized } from './suggest.js';
 
 // loaded once at startup, not on every request
 const products = JSON.parse(
@@ -30,4 +30,33 @@ app.get('/suggest', (req, res) => {
   }
 
   res.json({ query: q, ...suggestOptimized(q, dictionary, Number(maxDistance)) });
+});
+
+// reads the table the benchmark script wrote, so the page shows measured numbers
+app.get('/benchmark', (req, res) => {
+  try {
+    const text = readFileSync(new URL('../benchmark/results.md', import.meta.url), 'utf8');
+    const rows = text.split(/\r?\n/).filter((line) => /^\| \d/.test(line)).map((line) => {
+      const [words, method, ms, dp, filtered, mb, precision] = line.split('|').slice(1, -1).map((c) => c.trim());
+      return { words: +words, method, ms: +ms, dp: +dp, filtered: +filtered, mb: +mb, precision };
+    });
+    if (!rows.length) throw new Error('empty');
+    res.json(rows);
+  } catch {
+    res.status(404).json({ error: 'No results yet. Run: npm run bench' });
+  }
+});
+
+// runs both methods on the same query so the difference can be seen live
+app.get('/compare', (req, res) => {
+  const { q } = req.query;
+  if (typeof q !== 'string' || !q.trim() || q.length > 50) {
+    return res.status(400).json({ error: 'q is required (1 to 50 characters)' });
+  }
+  const run = (search) => {
+    const start = performance.now();
+    const { suggestions, stats } = search(q, dictionary, 2);
+    return { ms: performance.now() - start, words: suggestions.map((x) => x.word), ...stats };
+  };
+  res.json({ size: dictionary.length, naive: run(suggestNaive), optimized: run(suggestOptimized) });
 });

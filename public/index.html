@@ -12,9 +12,19 @@
   form { display: flex; border: 3px solid #14213d; border-radius: 6px; }
   input { flex: 1; min-width: 0; border: 0; padding: .8rem; font: inherit; }
   form button { border: 0; background: #14213d; color: #fff; padding: 0 1.2rem; font: inherit; cursor: pointer; }
-   .fix { border: 0; background: #ffe45e; color: inherit; font-family: inherit; font-size: 1.3rem; font-weight: 700; cursor: pointer; }
+  .fix { border: 0; background: #ffe45e; color: inherit; font-family: inherit; font-size: 1.3rem; font-weight: 700; cursor: pointer; }
   li { display: flex; justify-content: space-between; border-bottom: 1px solid #dde1ea; padding: .5rem 0; }
   ul { list-style: none; padding: 0; }
+  nav, .pick { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.5rem; }
+  nav button, .pick button { border: 2px solid #14213d; background: #fff; color: inherit; border-radius: 6px; padding: .4rem .9rem; font: inherit; cursor: pointer; }
+  nav button[aria-pressed=true], .pick button[aria-pressed=true] { background: #14213d; color: #fff; }
+  .big { background: #ffe45e; border-radius: 6px; padding: 1rem; }
+  .big b { display: block; font-size: 2.8rem; }
+  .bar { height: .8rem; border-radius: 3px; background: #14213d; min-width: 3px; }
+  .bar.naive { background: #b8bfd0; }
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  td, th { border-bottom: 1px solid #dde1ea; padding: .35rem; text-align: right; }
+  .scroll { overflow-x: auto; }
 </style>
 </head>
 <body>
@@ -45,8 +55,7 @@ function App() {
     }
   }
 
-  return h('main', null,
-    h('h1', null, 'Shop search'),
+  return h('div', null,
     h('form', { onSubmit: (e) => { e.preventDefault(); search(text); } },
       h('input', { value: text, maxLength: 50, 'aria-label': 'Search products',
         placeholder: 'Search products', onChange: (e) => setText(e.target.value) }),
@@ -59,7 +68,116 @@ function App() {
         h('span', null, s.editDistance === 0 ? 'exact match' : s.editDistance + (s.editDistance === 1 ? ' edit' : ' edits'))))));
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+const num = (n) => n.toLocaleString('en-IN');
+
+function Compare({ title, pair, unit }) {
+  const max = Math.max(pair.naive, pair.optimized) || 1;
+  return h('section', null, h('h2', null, title),
+    ['naive', 'optimized'].map((m) => h('div', { key: m },
+      h('p', null, (m === 'naive' ? 'Naive: ' : 'Optimized: ') + num(pair[m]) + ' ' + unit),
+      h('div', { className: 'bar ' + m, style: { width: (pair[m] / max) * 100 + '%' } }))));
+}
+
+function Race() {
+  const [text, setText] = useState('hedphones');
+  const [data, setData] = useState(null);
+  const [message, setMessage] = useState('');
+
+  async function run(e) {
+    e.preventDefault();
+    setData(null);
+    setMessage('Running both methods…');
+    try {
+      const res = await fetch('/compare?q=' + encodeURIComponent(text));
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error);
+      setData(body);
+      setMessage('');
+    } catch (err) {
+      setMessage('Comparison failed: ' + err.message);
+    }
+  }
+
+  const same = data && data.naive.words.join() === data.optimized.words.join();
+  return h('section', null,
+    h('form', { onSubmit: run },
+      h('input', { value: text, maxLength: 50, 'aria-label': 'Typo to compare', onChange: (e) => setText(e.target.value) }),
+      h('button', null, 'Compare')),
+    h('p', { role: 'status' }, message),
+    data && h('div', null,
+      h('table', null,
+        h('thead', null, h('tr', null, ['', 'Naive', 'Optimized'].map((t) => h('th', { key: t }, t)))),
+        h('tbody', null, [['Time (ms)', 'ms'], ['Distance calculations', 'dpCalculations'], ['Words skipped', 'filtered']].map(([label, key]) =>
+          h('tr', { key }, h('td', null, label), ['naive', 'optimized'].map((m) =>
+            h('td', { key: m }, num(Math.round(data[m][key])))))))),
+      h('p', null, 'Searched ' + num(data.size) + ' words. ' + (same ? 'Both gave the same suggestions: ' + (data.naive.words.join(', ') || 'none') : 'Suggestions differ.'))));
+}
+
+function Graph({ title, sizes, at, field }) {
+  const max = Math.max(...sizes.map((n) => at(n, 'naive')[field])) || 1;
+  const x = (i) => 40 + i * (320 / Math.max(sizes.length - 1, 1));
+  const y = (v) => 180 - (v / max) * 150;
+  return h('section', null, h('h2', null, title),
+    h('p', null, 'Grey: naive. Dark: optimized. Top of graph: ' + num(Math.round(max))),
+    h('svg', { viewBox: '0 0 400 210', width: '100%', role: 'img', 'aria-label': title },
+      h('path', { d: 'M40 20V180H370', fill: 'none', stroke: '#dde1ea' }),
+      [['naive', '#8a93a8'], ['optimized', '#14213d']].map(([m, color]) => h('g', { key: m },
+        h('polyline', { fill: 'none', stroke: color, strokeWidth: 3, points: sizes.map((n, i) => x(i) + ',' + y(at(n, m)[field])).join(' ') }),
+        sizes.map((n, i) => h('circle', { key: n, cx: x(i), cy: y(at(n, m)[field]), r: 4, fill: color },
+          h('title', null, num(n) + ' words, ' + m + ': ' + num(at(n, m)[field])))))),
+      sizes.map((n, i) => h('text', { key: n, x: x(i), y: 200, fontSize: 11, textAnchor: 'middle' }, num(n)))));
+}
+
+function Benchmark() {
+  const [rows, setRows] = useState(null);
+  const [error, setError] = useState('');
+  const [size, setSize] = useState(100000);
+
+  React.useEffect(() => {
+    fetch('/benchmark').then((r) => r.json().then((d) => r.ok ? setRows(d) : setError(d.error)))
+      .catch(() => setError('Could not load results. Refresh the page.'));
+  }, []);
+  if (error || !rows) return h('p', null, error || 'Loading results…');
+
+  const at = (words, method) => rows.find((r) => r.words === words && r.method === method);
+  const sizes = [...new Set(rows.map((r) => r.words))];
+  const active = sizes.includes(size) ? size : sizes[sizes.length - 1];
+  const naive = at(active, 'naive'), fast = at(active, 'optimized');
+  const pair = (key, scale = 1) => ({ naive: +(naive[key] * scale).toFixed(2), optimized: +(fast[key] * scale).toFixed(2) });
+
+  return h('div', null,
+    h('div', { className: 'pick' }, sizes.map((n) => h('button', { key: n, 'aria-pressed': n === active,
+      onClick: () => setSize(n) }, num(n) + ' words'))),
+    h('p', { className: 'big' }, h('b', null, (naive.ms / fast.ms).toFixed(1) + 'x faster'),
+      'Optimized search at ' + num(active) + ' words'),
+    h(Compare, { title: 'Average time per query', pair: pair('ms'), unit: 'ms' }),
+    h(Compare, { title: 'Distance calculations per query', pair: pair('dp'), unit: '' }),
+    h(Compare, { title: 'DP table memory (calculated)', pair: pair('mb', 1000), unit: 'KB' }),
+    h('p', null, 'Words skipped by the length filter: ' + num(fast.filtered) + '. Precision@5: ' + naive.precision + ' naive, ' + fast.precision + ' optimized.'),
+    h('p', null, 'Total distance calculations in one run of 100 queries: ' + num(naive.dp * 100) + ' naive, ' + num(fast.dp * 100) + ' optimized.'),
+    h(Graph, { title: 'Latency (ms) by dictionary size', sizes, at, field: 'ms' }),
+    h(Graph, { title: 'Distance calculations by dictionary size', sizes, at, field: 'dp' }),
+    h('h2', null, 'All sizes'),
+    h('div', { className: 'scroll' }, h('table', null,
+      h('thead', null, h('tr', null, ['Words', 'Naive ms', 'Optimized ms', 'Speedup'].map((t) => h('th', { key: t }, t)))),
+      h('tbody', null, sizes.map((n) => h('tr', { key: n }, h('td', null, num(n)),
+        h('td', null, at(n, 'naive').ms), h('td', null, at(n, 'optimized').ms),
+        h('td', null, (at(n, 'naive').ms / at(n, 'optimized').ms).toFixed(1) + 'x')))))),
+    h('p', null, '100 queries, 5 repeats, maximum 2 edits. Large sizes include two-word compounds, which may flatter the length filter. Word frequencies are made up, so Precision@5 is optimistic.'));
+}
+
+function Root() {
+  const [tab, setTab] = useState('search');
+  const tabs = [['search', 'Search'], ['bench', 'Benchmark']];
+  return h('main', null,
+    h('h1', null, 'Shop search'),
+    h('nav', null, tabs.map(([id, label]) => h('button', { key: id, 'aria-pressed': tab === id,
+      onClick: () => setTab(id) }, label))),
+    h('div', { hidden: tab !== 'search' }, h(App)),
+    tab === 'bench' && h('div', null, h('h2', null, 'Live comparison'), h(Race), h(Benchmark)));
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(Root));
 </script>
 </body>
 </html>
