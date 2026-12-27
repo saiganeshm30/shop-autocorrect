@@ -44,6 +44,7 @@ function App() {
   const [text, setText] = useState('');
   const [result, setResult] = useState(null);
   const [products, setProducts] = useState([]);
+  const [edits, setEdits] = useState('2');
   const [message, setMessage] = useState('Try "amazom" or "hedphones".');
 
   async function search(q) {
@@ -53,7 +54,7 @@ function App() {
     setProducts([]);
     setMessage('Searching…');
     try {
-      const res = await fetch('/suggest?q=' + encodeURIComponent(q));
+      const res = await fetch('/suggest?q=' + encodeURIComponent(q) + '&maxDistance=' + edits);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       const found = await (await fetch('/products?q=' + encodeURIComponent(q))).json();
@@ -71,6 +72,9 @@ function App() {
       h('input', { value: text, maxLength: 50, 'aria-label': 'Search products',
         placeholder: 'Search products', onChange: (e) => setText(e.target.value) }),
       h('button', null, 'Search')),
+    h('p', null, h('label', null, 'Maximum edits ',
+      h('select', { value: edits, onChange: (e) => setEdits(e.target.value) },
+        ['1', '2', '3'].map((n) => h('option', { key: n, value: n }, n))))),
     h('p', { role: 'status' }, message),
     result && result.didYouMean && h('p', null, 'Did you mean ',
       h('button', { className: 'fix', onClick: () => search(result.didYouMean) }, result.didYouMean), '?'),
