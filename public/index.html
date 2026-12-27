@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop search</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #fff; color: #14213d; font: 17px/1.5 'Bricolage Grotesque', system-ui, sans-serif; }
+  main { max-width: 34rem; margin: 0 auto; padding: 12vh 1rem; }
+  h1 { font-size: 2.4rem; margin: 0 0 1rem; }
+  form { display: flex; border: 3px solid #14213d; border-radius: 6px; }
+  input { flex: 1; min-width: 0; border: 0; padding: .8rem; font: inherit; }
+  form button { border: 0; background: #14213d; color: #fff; padding: 0 1.2rem; font: inherit; cursor: pointer; }
+  .fix { border: 0; background: #ffe45e; color: inherit; font: 700 1.3rem inherit; font-family: inherit; cursor: pointer; }
+  li { display: flex; justify-content: space-between; border-bottom: 1px solid #dde1ea; padding: .5rem 0; }
+  ul { list-style: none; padding: 0; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+const { createElement: h, useState } = React;
+
+function App() {
+  const [text, setText] = useState('');
+  const [result, setResult] = useState(null);
+  const [message, setMessage] = useState('Try "amazom" or "hedphones".');
+
+  async function search(q) {
+    if (!q.trim()) return;
+    setText(q);
+    setResult(null);
+    setMessage('Searching…');
+    try {
+      const res = await fetch('/suggest?q=' + encodeURIComponent(q));
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      setResult(data);
+      setMessage(data.suggestions.length ? '' : 'No close match. Check the spelling and search again.');
+    } catch (err) {
+      setMessage('Search failed: ' + err.message);
+    }
+  }
+
+  return h('main', null,
+    h('h1', null, 'Shop search'),
+    h('form', { onSubmit: (e) => { e.preventDefault(); search(text); } },
+      h('input', { value: text, maxLength: 50, 'aria-label': 'Search products',
+        placeholder: 'Search products', onChange: (e) => setText(e.target.value) }),
+      h('button', null, 'Search')),
+    h('p', { role: 'status' }, message),
+    result && result.didYouMean && h('p', null, 'Did you mean ',
+      h('button', { className: 'fix', onClick: () => search(result.didYouMean) }, result.didYouMean), '?'),
+    result && h('ul', null, result.suggestions.map((s) =>
+      h('li', { key: s.word }, h('span', null, s.word),
+        h('span', null, s.editDistance === 0 ? 'exact match' : s.editDistance + (s.editDistance === 1 ? ' edit' : ' edits'))))));
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
