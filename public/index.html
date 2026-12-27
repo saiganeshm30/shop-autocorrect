@@ -25,6 +25,12 @@
   table { width: 100%; border-collapse: collapse; font-size: .85rem; }
   td, th { border-bottom: 1px solid #dde1ea; padding: .35rem; text-align: right; }
   .scroll { overflow-x: auto; }
+  header { background: #14213d; color: #fff; padding: .8rem 1rem; }
+  header h1 { max-width: 34rem; margin: 0 auto; font-size: 1.6rem; }
+  main { padding-top: 2rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .8rem; }
+  .cards li { flex-direction: column; gap: .8rem; border: 2px solid #dde1ea; border-radius: 8px; padding: 1rem; }
+  .cards li span:last-child { font-size: 1.3rem; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -68,7 +74,7 @@ function App() {
     result && result.didYouMean && h('p', null, 'Did you mean ',
       h('button', { className: 'fix', onClick: () => search(result.didYouMean) }, result.didYouMean), '?'),
     products.length > 0 && h('section', null, h('h2', null, 'Products'),
-      h('ul', null, products.map((p) => h('li', { key: p.name }, h('span', null, p.name),
+      h('ul', { className: 'cards' }, products.map((p) => h('li', { key: p.name }, h('span', null, p.name),
         h('span', null, '₹' + p.price.toLocaleString('en-IN')))))),
     result && result.suggestions.length > 0 && h('h2', null, 'Closest words'),
     result && h('ul', null, result.suggestions.map((s) =>
@@ -177,12 +183,13 @@ function Benchmark() {
 function Root() {
   const [tab, setTab] = useState('search');
   const tabs = [['search', 'Search'], ['bench', 'Benchmark']];
-  return h('main', null,
-    h('h1', null, 'Shop search'),
+  return h(React.Fragment, null,
+    h('header', null, h('h1', null, 'Shop search')),
+    h('main', null,
     h('nav', null, tabs.map(([id, label]) => h('button', { key: id, 'aria-pressed': tab === id,
       onClick: () => setTab(id) }, label))),
     h('div', { hidden: tab !== 'search' }, h(App)),
-    tab === 'bench' && h('div', null, h('h2', null, 'Live comparison'), h(Race), h(Benchmark)));
+    tab === 'bench' && h('div', null, h('h2', null, 'Live comparison'), h(Race), h(Benchmark))));
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(h(Root));
